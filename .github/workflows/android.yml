@@ -28,11 +28,16 @@ jobs:
           if [ "$result" -ne 0 ]; then
             {
               echo '## Gradle build failure details'
+              echo '### Compiler and configuration errors'
               echo '```text'
-              tail -n 100 build-output.log
+              grep -n -E '(^e: |error:|What went wrong:|Execution failed for task|Could not |FAILURE: Build failed|No matching variant|Unresolved reference)' build-output.log | tail -n 60 || true
+              echo '```'
+              echo '### Final Gradle output'
+              echo '```text'
+              tail -n 60 build-output.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            details=$(tail -n 25 build-output.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            details=$(grep -E '(^e: |error:|What went wrong:|Execution failed for task|Could not |FAILURE: Build failed|No matching variant|Unresolved reference)' build-output.log | tail -n 15 | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
             echo "::error title=Gradle build failure details::$details"
             exit "$result"
           fi
