@@ -27,6 +27,85 @@ private data class Screen(val name: String, val category: String, val note: Stri
     val simple get() = name.substringAfterLast('.')
 }
 
+private data class ModuleInfo(val purpose: String, val functions: List<String>, val value: String)
+
+private val moduleInfo = mapOf(
+    "Основное" to ModuleInfo("Точка входа и переход к основным разделам приложения.", listOf("Запуск главного интерфейса", "Переход к лентам, комнатам и профилю", "Отображение актуальных разделов"), "Помогает начать работу и перейти к нужному сценарию."),
+    "Аккаунт" to ModuleInfo("Вход и подтверждение личности пользователя.", listOf("Вход по телефону или email", "Подтверждение номера кодом", "Создание и завершение регистрации"), "Связывает действия приложения с учётной записью."),
+    "Профиль" to ModuleInfo("Просмотр и редактирование публичных данных профиля.", listOf("Изменение имени и подписи", "Обновление данных пользователя", "Подготовка профиля к отображению другим"), "Позволяет управлять тем, как пользователь представлен в приложении."),
+    "Друзья" to ModuleInfo("Поиск людей и управление контактами.", listOf("Поиск и добавление пользователей", "Просмотр списка друзей", "Работа с входящими запросами", "Открытие карточки пользователя"), "Упрощает создание круга общения и переход к профилям."),
+    "Чаты" to ModuleInfo("Личные и групповые переписки.", listOf("Открытие диалога или группового чата", "Настройки и сведения о группе", "Переход к сообщениям и взаимодействию с участниками"), "Объединяет общение один на один и в сообществах."),
+    "Игры и комнаты" to ModuleInfo("Поиск, создание и настройка игровых комнат.", listOf("Просмотр доступных и недавних комнат", "Создание голосовой комнаты", "Ввод пароля для закрытой комнаты", "Просмотр участников"), "Помогает собрать игроков и управлять доступом к игровой сессии."),
+    "Голосовые комнаты" to ModuleInfo("Совместное общение в голосовом пространстве.", listOf("Просмотр и управление участниками", "Настройка названия и оформления", "Работа с режимами комнаты и PK-сценариями"), "Даёт инструменты для настройки комнаты и общения группы."),
+    "Игры" to ModuleInfo("Вход в игровые режимы, подбор и соревновательные экраны.", listOf("Запуск мини-игр", "Создание или подбор игровой сессии", "Просмотр рейтингов и результатов"), "Собирает игровые сценарии и соревновательную часть."),
+    "Магазин" to ModuleInfo("Каталог цифровых товаров и управление полученными предметами.", listOf("Просмотр каталога товаров", "Открытие карточек товаров", "Просмотр личного инвентаря", "Переход к VIP-предложениям"), "Помогает находить, приобретать и использовать цифровые предметы."),
+    "Музыка" to ModuleInfo("Музыкальные страницы, песни и пользовательский вклад.", listOf("Просмотр сведений о песне", "Работа со своими песнями", "Подача песни или заявки на исполнение", "Игровые сценарии распознавания мелодии"), "Организует музыкальный контент и связанные с ним активности."),
+    "Открытия" to ModuleInfo("Публикации, темы и социальная лента.", listOf("Выбор и поиск тем", "Просмотр публикации и реакций", "Просмотр сообщений сообщества"), "Помогает находить интересные темы и взаимодействовать с публикациями."),
+    "Семья" to ModuleInfo("Создание и управление семейным сообществом.", listOf("Создание семьи и просмотр её главной страницы", "Управление участниками", "Просмотр информации и рейтинга семьи"), "Объединяет пользователей в постоянное сообщество."),
+    "Отношения" to ModuleInfo("Разделы совместного статуса, близких отношений и церемоний.", listOf("Просмотр пространства пары", "Сценарии предложения и свадьбы", "Настройка совместных атрибутов и отношений"), "Собирает парные функции и связанные социальные события."),
+    "Настройки" to ModuleInfo("Персональные настройки приложения и приватности.", listOf("Управление приватностью", "Выбор языка и темы оформления", "Настройка поведения приложения"), "Позволяет настроить приложение под предпочтения пользователя."),
+    "Прочее" to ModuleInfo("Вспомогательные сценарии приложения.", listOf("Просмотр заданий", "Отправка жалобы", "Доступ к дополнительным служебным разделам"), "Дополняет основные сценарии задачами и поддержкой безопасности."),
+    "Медиа" to ModuleInfo("Просмотр пользовательских медиафайлов.", listOf("Открытие изображений", "Просмотр выбранного медиа"), "Даёт отдельный экран для работы с визуальным контентом.")
+)
+
+private fun screenFunctions(screen: Screen): List<String> = when (screen.simple) {
+    "MainActivity" -> listOf("Открывает главный экран", "Служит переходом к ключевым разделам", "Собирает основной пользовательский маршрут")
+    "StartActivity" -> listOf("Показывает начальный сценарий", "Предлагает перейти ко входу или регистрации")
+    "VerifyPhoneNumberActivity" -> listOf("Запрашивает подтверждение номера", "Проверяет код подтверждения")
+    "WejoyPhoneLoginActivity" -> listOf("Ввод номера телефона", "Начало входа по SMS")
+    "EmailLoginActivity" -> listOf("Ввод email-данных", "Начало входа через почту")
+    "EditUserInfoActivity" -> listOf("Редактирование основных полей профиля", "Переход к настройке отдельных атрибутов")
+    "EditNickNameActivity" -> listOf("Изменение отображаемого имени", "Сохранение нового имени профиля")
+    "EditSignatureActivity" -> listOf("Изменение короткой подписи", "Настройка текста, видимого в профиле")
+    "UserInfoDetailActivity" -> listOf("Просмотр карточки другого пользователя", "Переход к социальным действиям и связанной информации")
+    "FriendsListActivity" -> listOf("Просмотр списка контактов", "Открытие карточек друзей")
+    "AddFriendActivity" -> listOf("Поиск пользователя", "Инициирование добавления в друзья")
+    "NewFriendActivity" -> listOf("Просмотр новых запросов", "Обработка входящих социальных приглашений")
+    "ChatActivity" -> listOf("Личная переписка", "Общение с одним собеседником")
+    "GroupChatActivity" -> listOf("Переписка нескольких участников", "Общение в общем пространстве")
+    "GroupChatSettingActivity" -> listOf("Настройка группового чата", "Управление параметрами беседы")
+    "RoomListActivity" -> listOf("Просмотр списка комнат", "Выбор комнаты для входа")
+    "CreateVoiceRoomActivity" -> listOf("Создание новой комнаты", "Подготовка голосового игрового пространства")
+    "RoomSecretActivity" -> listOf("Настройка приватности комнаты", "Управление доступом по секрету или паролю")
+    "PasswordInputActivity" -> listOf("Ввод пароля закрытой комнаты", "Проверка возможности присоединиться")
+    "RoomUserActivity" -> listOf("Просмотр участников комнаты", "Переход к сведениям об игроках")
+    "LastRoomListActivity" -> listOf("Просмотр недавно посещённых комнат", "Быстрый возврат в предыдущую сессию")
+    "BaseVoiceRoomActivity" -> listOf("Основное голосовое пространство", "Участие в общей комнате")
+    "VoiceRoomSettingActivity" -> listOf("Управление параметрами комнаты", "Переход к настройкам участников и оформления")
+    "VoiceRoomMemberActivity" -> listOf("Просмотр участников", "Управление составом комнаты")
+    "VoiceRoomThemeActivity" -> listOf("Выбор оформления комнаты", "Настройка визуальной темы")
+    "VoiceRoomPkActivity" -> listOf("Запуск голосового соревновательного сценария", "Участие в PK-режиме")
+    "CocosMainActivity" -> listOf("Вход в мини-игру", "Переход к игровым режимам")
+    "GameRankActivity" -> listOf("Просмотр рейтинга", "Сравнение игровых результатов")
+    "MoreGameActivity" -> listOf("Просмотр дополнительных игр", "Переход к игровому контенту")
+    "ShopActivity" -> listOf("Просмотр магазина", "Навигация по цифровым предложениям")
+    "MyPropActivity" -> listOf("Просмотр принадлежащих предметов", "Управление личным инвентарём")
+    "AllGoodsActivity" -> listOf("Просмотр полного каталога", "Поиск доступных товаров")
+    "SongActivity" -> listOf("Открытие музыкального раздела", "Переход к связанным песенным сценариям")
+    "VocMySongActivity" -> listOf("Просмотр собственных песен", "Управление личным музыкальным списком")
+    "VocSongInfoActivity" -> listOf("Просмотр страницы песни", "Знакомство с информацией о музыкальном элементе")
+    "SquareTopicSelectActivity" -> listOf("Выбор темы сообщества", "Настройка тематики просмотра или публикации")
+    "DiscoverPostDetailActivity" -> listOf("Просмотр полной публикации", "Открытие социального контекста и реакций")
+    "DiscoverMsgActivity" -> listOf("Просмотр сообщений сообщества", "Отслеживание активности в разделе открытий")
+    "FamilyMainActivity" -> listOf("Главная страница семьи", "Переход к семейным функциям")
+    "FamilyCreateActivity" -> listOf("Создание семейного сообщества", "Настройка начальных параметров семьи")
+    "FamilyMemberActivity" -> listOf("Просмотр участников семьи", "Знакомство с составом сообщества")
+    "LoverHomeActivity" -> listOf("Совместное пространство пары", "Доступ к парным настройкам и материалам")
+    "ChurchActivity" -> listOf("Церемониальный сценарий отношений", "Переход к соответствующим событиям")
+    "WeddingActivity" -> listOf("Свадебный сценарий", "Организация или просмотр свадебной активности")
+    "LocationPrivacyActivity" -> listOf("Управление приватностью геолокации", "Настройка доступности данных о местоположении")
+    "WeJoySettingActivity" -> listOf("Открытие системных настроек приложения", "Переход к персональным параметрам")
+    "WejoyDarkModeSettingActivity" -> listOf("Выбор режима оформления", "Настройка тёмной темы")
+    "WejoyChangeLangActivity" -> listOf("Выбор языка интерфейса", "Переключение локали приложения")
+    "TaskActivity" -> listOf("Просмотр списка заданий", "Переход к активности и её условиям")
+    "ReportMainActivity" -> listOf("Открытие центра жалоб", "Переход к сценариям сообщения о проблеме")
+    "BrowseImageActivity" -> listOf("Просмотр изображения", "Открытие медиа в отдельном просмотрщике")
+    "MusicHumMatchStartActivity" -> listOf("Запуск распознавания мелодии", "Сопоставление напетого фрагмента с песней")
+    "IntimateRelationshipActivity" -> listOf("Просмотр близких отношений", "Управление статусом связи между пользователями")
+    "VipMainActivity" -> listOf("Просмотр VIP-статуса и предложений", "Переход к преимуществам и вариантам подписки")
+    else -> listOf(screen.note, "Открывает специализированный раздел «${screen.category.lowercase()}»", "Связан с классом Activity: ${screen.simple}")
+}
+
 private val screens = listOf(
     Screen("com.wepie.wespy.module.main.MainActivity", "Основное", "Главный экран приложения"),
     Screen("com.wepie.wespy.module.login.start.StartActivity", "Аккаунт", "Старт и вход"),
@@ -98,7 +177,7 @@ private fun CatalogApp(openRelease: (String) -> Unit) {
     var favoritesOnly by remember { mutableStateOf(false) }; val favorites = remember { mutableStateListOf<String>() }
     var detail by remember { mutableStateOf<Screen?>(null) }; var update by remember { mutableStateOf("Проверить обновления") }; var releaseUrl by remember { mutableStateOf("") }
     val categories = listOf("Все") + screens.map { it.category }.distinct()
-    val filtered = screens.filter { (selected == "Все" || it.category == selected) && (!favoritesOnly || it.name in favorites) && (query.isBlank() || it.name.contains(query, true) || it.category.contains(query, true) || it.note.contains(query, true)) }
+    val filtered = screens.filter { screen -> (selected == "Все" || screen.category == selected) && (!favoritesOnly || screen.name in favorites) && (query.isBlank() || screen.name.contains(query, true) || screen.category.contains(query, true) || screen.note.contains(query, true) || screenFunctions(screen).any { it.contains(query, true) } || moduleInfo[screen.category]?.let { info -> info.purpose.contains(query, true) || info.functions.any { it.contains(query, true) } } == true) }
     MaterialTheme(colorScheme = lightColorScheme(primary = green, background = bg, surface = Color.White, onBackground = ink)) {
         if (detail != null) {
             val item = detail!!
@@ -107,6 +186,13 @@ private fun CatalogApp(openRelease: (String) -> Unit) {
                     Text(item.category.uppercase(), color = green, style = MaterialTheme.typography.labelMedium)
                     Spacer(Modifier.height(10.dp)); Text(item.simple, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(16.dp)); Text(item.note, style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(18.dp)); Text("Функции экрана", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    screenFunctions(item).forEach { feature -> Text("•  $feature", Modifier.padding(top = 7.dp), style = MaterialTheme.typography.bodyMedium) }
+                    val module = moduleInfo[item.category]
+                    if (module != null) {
+                        Spacer(Modifier.height(18.dp)); Text("Польза раздела", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(module.value, Modifier.padding(top = 6.dp), color = Color.DarkGray, style = MaterialTheme.typography.bodyMedium)
+                    }
                     Spacer(Modifier.height(20.dp)); Text("Полное имя Activity", style = MaterialTheme.typography.labelLarge, color = green)
                     Spacer(Modifier.height(8.dp)); Surface(shape = RoundedCornerShape(16.dp), color = bg) { Text(item.name, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium) }
                     Spacer(Modifier.height(18.dp)); Button(onClick = { if (item.name in favorites) favorites.remove(item.name) else favorites.add(item.name) }) { Text(if (item.name in favorites) "★ В избранном" else "☆ В избранное") }
@@ -127,6 +213,18 @@ private fun CatalogApp(openRelease: (String) -> Unit) {
                 }
                 androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(categories) { c -> FilterChip(selected = c == selected, onClick = { selected = c }, label = { Text(c) }) }
+                }
+                val selectedModule = moduleInfo[selected]
+                if (selectedModule != null) {
+                    Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), shadowElevation = 1.dp) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("О РАЗДЕЛЕ", color = green, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text(selectedModule.purpose, Modifier.padding(top = 5.dp), style = MaterialTheme.typography.bodyMedium)
+                            Text("Что входит", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            selectedModule.functions.forEach { Text("•  $it", Modifier.padding(top = 3.dp), color = Color.DarkGray, style = MaterialTheme.typography.bodySmall) }
+                            Text(selectedModule.value, Modifier.padding(top = 9.dp), color = green, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                 }
                 LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(filtered, key = { it.name }) { s ->
